@@ -7,11 +7,13 @@
       "name": "FIREWORKS_FRAMES",
       "type": "kv_namespace",
       "namespace_id": "94b05e9aef6a4ae8aa95ef9ddafc522c"
-    },
-    {
-      "name": "UPLOAD_TOKEN",
-      "type": "secret_text",
-      "secret_value": "managed only in Cloudflare"
     }
-  ]
+  ],
+  "required_secrets": ["UPLOAD_TOKEN"],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+    "redact_query_string": true
+  }
 }
