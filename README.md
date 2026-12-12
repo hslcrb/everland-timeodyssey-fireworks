@@ -16,8 +16,9 @@ Next.js App Router experience reconstructing the supplied 688 × 474 fireworks v
 - The KV-backed frame service is provisioned, but the two binary frame chunks have not yet been uploaded. Until that upload is complete, the player deliberately reports that frame data is unavailable rather than showing a fake animation.
 
 ## Convert
-Python 3.11+, OpenCV, NumPy:
+Python 3.11+ with the pinned OpenCV and NumPy versions:
 ```bash
+python -m pip install -r requirements.txt
 python tools/convert_fireworks.py source/fireworks.mp4 --out public/data/fireworks.ascii.z
 ``
 
