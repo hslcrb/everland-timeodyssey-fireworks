@@ -9,6 +9,12 @@ Next.js App Router experience reconstructing the supplied 688 × 474 fireworks v
 - Browser playback, seek, speed, and zoom controls.
 - Python converter writes the canonical EVASCII4 frame stream.
 
+## Production status
+
+- Cloudflare Pages build and production deployment: **successful**.
+- Custom domains: both configured and Cloudflare reports them **active**.
+- The KV-backed frame service is provisioned, but the two binary frame chunks have not yet been uploaded. Until that upload is complete, the player deliberately reports that frame data is unavailable rather than showing a fake animation.
+
 ## Convert
 Python 3.11+, OpenCV, NumPy:
 ```bash
