@@ -14,6 +14,7 @@ Both Cloudflare Pages domain records have status `active` and validation status 
 
 ## Frame data service
 - Worker: `everland-fireworks-data`.
+- Version-controlled Worker source: `workers/data/index.js`; binding and observability example: `workers/data/bindings.example.json`.
 - Custom domain: `fireworks-data.everland.rhee.life` (enabled).
 - KV namespace: `everland-timeodyssey-fireworks-frames` (`94b05e9aef6a4ae8aa95ef9ddafc522c`).
 - Read routes: `GET /data/0`, `GET /data/1`.
