@@ -5,7 +5,7 @@
 - Cloudflare Pages project: `everland-timeodyssey-fireworks-web`.
 - GitHub source: `hslcrb/everland-timeodyssey-fireworks`, production branch `main`.
 - Build: `npm run build`; output: `out/`; Node.js 22.
-- Latest verified production deployment at the time of this record: `913fc34c-a548-40b4-aeca-bac417a287a2`, commit `e6c92cbfa89ec75522d41d3bd56ac6e921425c82`, build and deploy stages successful.
+- Latest verified production deployment: `ddd8bede-fd76-4c19-bb38-6645d9cd126f`, commit `ec6b260428d23e5de4dce99e4798a96ee292619b`, build and deploy stages successful.
 
 ## Custom domains
 Both Cloudflare Pages domain records have status `active` and validation status `active`:
@@ -37,7 +37,7 @@ Both Cloudflare Pages domain records have status `active` and validation status 
 2. Both custom domains active: **passed**.
 3. Data Worker, KV binding, upload secret and routes provisioned: **passed**.
 4. KV currently has no `part-0` or `part-1` keys: **pending data transfer**.
-5. Browser upload page `/upload/` deployed: **included in this change; pending production deployment**.
+5. Browser upload page `/upload/` deployed on production Pages: **passed**.
 6. Browser player verifies full-stream SHA-256, header, 147,891,792-byte decompressed payload and frame navigation: **pending successful KV upload and live browser test**.
 
 Do not mark release complete until the two KV parts are present, `/health` reports the expected hashes, and the public player can seek to frame 1,813.
