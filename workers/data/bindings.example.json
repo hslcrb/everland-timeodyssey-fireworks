@@ -1,19 +1,8 @@
 {
   "name": "everland-fireworks-data",
-  "compatibility_date": "2026-12-12",
+  "status": "legacy-unused",
+  "reason": "The active 32x13 player serves verified gzip+base64 frame chunks from Cloudflare Pages static assets.",
   "custom_domain": "fireworks-data.everland.rhee.life",
-  "bindings": [
-    {
-      "name": "FIREWORKS_FRAMES",
-      "type": "kv_namespace",
-      "namespace_id": "94b05e9aef6a4ae8aa95ef9ddafc522c"
-    }
-  ],
-  "required_secrets": ["UPLOAD_TOKEN"],
-  "observability": {
-    "enabled": true,
-    "logs": { "enabled": true, "persist": true },
-    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
-    "redact_query_string": true
-  }
+  "kv_namespace_id": "94b05e9aef6a4ae8aa95ef9ddafc522c",
+  "secret_status": "UPLOAD_TOKEN revoked"
 }

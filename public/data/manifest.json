@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "encoding": "gzip+base64+xor-previous-frame",
+  "sha256": "77a836e1b961e4e41cf2f2746b74677cb90e0a087b8138db5b3ee68d0be8383a",
+  "compressedBytes": 139951,
+  "base64Characters": 186604,
+  "chunkCharacters": 32000,
+  "chunks": [
+    "frames-00.txt",
+    "frames-01.txt",
+    "frames-02.txt",
+    "frames-03.txt",
+    "frames-04.txt",
+    "frames-05.txt"
+  ]
+}

@@ -4,41 +4,31 @@
 - Framework: Next.js App Router, static export.
 - Cloudflare Pages project: `everland-timeodyssey-fireworks-web`.
 - GitHub source: `hslcrb/everland-timeodyssey-fireworks`, production branch `main`.
-- Build: `npm run build`; output: `out/`; Node.js 22.
-- Every push to `main` triggers a Cloudflare Pages production build and deployment. Check the Pages project deployment record for the current deployment ID and stage status.
+- Build: `npm run build` (runs `npm run verify:ascii` before `next build`).
+- Output directory: `out/`.
+- Every push to `main` triggers a production build and deployment.
 
-## Custom domains
-Both Cloudflare Pages domain records have status `active` and validation status `active`:
+## Public domains
+Cloudflare Pages custom domains are active:
 - `fireworks.everland.rhee.life`
 - `xn--2z1b73u7xdqpbgc295e.rhee.life` (IDNA form of `타임오디세이.rhee.life`).
 
-## Frame data service
-- Worker: `everland-fireworks-data`.
-- Version-controlled Worker source: `workers/data/index.js`; binding and observability example: `workers/data/bindings.example.json`.
-- Custom domain: `fireworks-data.everland.rhee.life` (enabled).
-- KV namespace: `everland-timeodyssey-fireworks-frames` (`94b05e9aef6a4ae8aa95ef9ddafc522c`).
-- Read routes: `GET /data/0`, `GET /data/1`.
-- Upload routes: `POST /upload/0`, `POST /upload/1`; protected by Worker secret `UPLOAD_TOKEN`.
-- Finalization route: `POST /finalize`; verifies both stored values and closes further uploads.
-- Health route: `GET /health`; no-store and reports stored byte counts and SHA-256 hashes.
-- Observability: Workers Logs enabled; Traces enabled at 10% sampling.
+## Static frame data
+- Manifest: `/data/manifest.json`.
+- Chunks: `/data/frames-00.txt` through `/data/frames-05.txt`.
+- Compressed GZIP: 139,951 bytes.
+- SHA-256: `77a836e1b961e4e41cf2f2746b74677cb90e0a087b8138db5b3ee68d0be8383a`.
+- Data is served by Cloudflare Pages static assets; the player has no dependency on KV or a data Worker.
 
-## EVASCII4 stream
-- Source: 688 × 474, 30 fps, 1,814 frames.
-- Logical grid: 344 × 237, 81,528 bytes per frame.
-- Header: 24 bytes; magic `EVASCII4`.
-- Compressed total: 39,950,027 bytes.
-- Decompressed frame payload: 147,891,792 bytes.
-- Full stream SHA-256: `3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560`.
-- KV part 0: 20,000,000 bytes; SHA-256 `1ce82f2296d7e8ba9068bd58b28247fd496208dfa38b3a5d66f356fdeffcabb2`.
-- KV part 1: 19,950,027 bytes; SHA-256 `bf4150ffa8eaf686f420ae7220dad9aa37e829cd25dba99a6f2d489c9fda616d`.
+## Legacy infrastructure
+The temporary `everland-fireworks-data` Worker and KV namespace were created during a superseded 344 × 237 implementation. They are not referenced by the 32 × 13 player. The temporary `UPLOAD_TOKEN` secret has been revoked. The resources are left provisioned, not deleted, to preserve the account state; do not re-enable the old uploader.
 
-## Release gates
-1. Pages project, main-branch Git integration, successful production build/deploy: **passed**.
-2. Both custom domains active: **passed**.
-3. Data Worker, KV binding, upload secret and routes provisioned: **passed**.
-4. KV currently has no `part-0` or `part-1` keys: **pending data transfer**.
-5. Browser upload page `/upload/` deployed on production Pages: **passed**.
-6. Browser player verifies full-stream SHA-256, header, 147,891,792-byte decompressed payload and frame navigation: **pending successful KV upload and live browser test**.
-
-Do not mark release complete until the two KV parts are present, `/health` reports the expected hashes, and the public player can seek to frame 1,813.
+## Release verification
+- [x] Re-render all 1,814 frames from the supplied MP4.
+- [x] Verify GZIP payload size and SHA-256.
+- [x] Verify 32 × 13 header and XOR reconstruction.
+- [x] Verify six Base64 chunks and manifest.
+- [x] Run `npm run verify:ascii` before production build.
+- [ ] Confirm the updated Pages production build completes.
+- [ ] Confirm both public domains serve the new small player over HTTPS.
+- [ ] Confirm play/pause, seek, speed and the final frame on the deployed site.
