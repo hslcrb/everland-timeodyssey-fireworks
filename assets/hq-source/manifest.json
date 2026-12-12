@@ -1,0 +1,14 @@
+{
+  "format": "FWHQ2-source-base64-chunks",
+  "file": "fireworks-hq.fwhq.gz",
+  "bytes": 14207842,
+  "base64Characters": 18943792,
+  "sha256": "3e512b054063cb7d5f7bdbbf406f8933d668bf0d575ba3e890d2e7e4d0379560",
+  "chunkCount": 26,
+  "chunkSize": 750000,
+  "lastChunkCharacters": 193792,
+  "width": 172,
+  "height": 79,
+  "frames": 1814,
+  "fps": 30
+}

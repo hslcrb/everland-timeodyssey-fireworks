@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "verify:ascii": "node scripts/verify-ascii-data.mjs",
-    "build": "npm run verify:ascii && next build",
+    "build": "npm run verify:ascii && node scripts/assemble-hq-source.mjs && next build",
     "start": "next start"
   },
   "dependencies": {

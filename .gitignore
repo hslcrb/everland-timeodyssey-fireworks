@@ -6,3 +6,7 @@ __pycache__/
 *.py[cod]
 source/*.mp4
 public/data/fireworks-ascii.gz
+
+# Generated and checksum-verified by scripts/assemble-hq-source.mjs
+public/data/fireworks-hq.bin
+public/data/fireworks-hq.json
