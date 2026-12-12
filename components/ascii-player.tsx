@@ -52,7 +52,9 @@ async function loadAnimation(): Promise<AnimationData> {
   if (compressed.byteLength !== manifest.compressedBytes) throw new Error("데이터 크기 검증에 실패했습니다.");
 
   if (globalThis.crypto?.subtle) {
-    const digest = await crypto.subtle.digest("SHA-256", compressed);
+    const digestBuffer = new ArrayBuffer(compressed.byteLength);
+    new Uint8Array(digestBuffer).set(compressed);
+    const digest = await crypto.subtle.digest("SHA-256", digestBuffer);
     const actual = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (actual !== manifest.sha256) throw new Error("ASCII 데이터 무결성 검증에 실패했습니다.");
   }
