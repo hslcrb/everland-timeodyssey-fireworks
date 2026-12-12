@@ -44,5 +44,6 @@ The production implementation had drifted to a 344 × 237 character grid. That c
 - [x] Match exact GZIP SHA-256 and compressed byte count.
 - [x] Validate the decompressed 32 × 13 XOR frame stream.
 - [x] Verify six static Base64 chunks against manifest.
-- [ ] Verify TypeScript and Next.js production build after this correction.
-- [ ] Verify both live domains and browser playback controls.
+- [x] Verify TypeScript and Next.js production build after this correction.
+- [x] Verify Cloudflare Pages production deployment success and both custom domains active.
+- [ ] Hard-refresh the existing browser tab to load the new 32 × 13 production bundle and confirm playback controls; the tab still held the previous page DOM at the time of final inspection.
