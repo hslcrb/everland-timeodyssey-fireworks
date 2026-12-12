@@ -32,6 +32,6 @@ Both domains are attached to the Pages project and Cloudflare reports them activ
 3. Both KV parts upload successfully and `GET /health` reports matching non-zero byte counts and SHA-256 values. **Pending upload.**
 4. Cloudflare Pages build completes and deploys `out/`. **Passed.**
 5. Cloudflare reports both custom domains active. **Passed.**
-6. Browser playback decodes the stream, validates the header and full raw byte count (147,891,792), and can seek through frame 1,813. **Pending data upload and browser verification.**
+6. Browser playback verifies the full-stream SHA-256, validates the header and full raw byte count (147,891,792), and can seek through frame 1,813. **Pending data upload and browser verification.**
 
 Do not mark the release complete until all six gates pass.

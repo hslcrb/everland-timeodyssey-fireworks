@@ -18,6 +18,7 @@ type FrameMeta = {
   frameBytes: number;
   rawFrameBytes: number;
   compressedBytes: number;
+  sha256: string;
 };
 
 const DATA_ORIGIN = 'https://fireworks-data.everland.rhee.life';
@@ -131,6 +132,14 @@ export default function FireworksPlayer() {
 
         if (compressed.byteLength !== meta.compressedBytes + 24) {
           throw new Error('압축 프레임 데이터의 크기가 메타데이터와 일치하지 않습니다.');
+        }
+
+        const digest = await crypto.subtle.digest('SHA-256', compressed);
+        const streamSha256 = Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, '0'),
+        ).join('');
+        if (streamSha256 !== meta.sha256) {
+          throw new Error('EVASCII4 전체 스트림 SHA-256 검증에 실패했습니다.');
         }
 
         const header = new DataView(compressed.buffer, compressed.byteOffset, 24);
