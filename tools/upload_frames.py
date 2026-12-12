@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upload and checksum-verify the EVASCII4 stream in Cloudflare KV."""
 from __future__ import annotations
-import argparse, hashlib, json, os, urllib.request
+import argparse, hashlib, json, os, time, urllib.request
 from pathlib import Path
 
 PART_BYTES = 20_000_000
@@ -28,6 +28,9 @@ def main():
         raise SystemExit("Not an EVASCII4 stream.")
 
     stream_sha = hashlib.sha256(data).hexdigest()
+    if stream_sha != "3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560":
+        raise SystemExit("Whole-stream SHA-256 does not match the published EVASCII4 metadata.")
+
     parts = [data[i:i + PART_BYTES] for i in range(0, len(data), PART_BYTES)]
     if len(parts) != 2:
         raise SystemExit(f"Expected exactly two KV parts; got {len(parts)}.")
@@ -46,12 +49,16 @@ def main():
         expected[f"part{index}Sha256"] = part_sha
         print(json.dumps(result))
 
-    health = request_json(f"{args.endpoint.rstrip('/')}/health")
-    if not health.get("ok"):
-        raise SystemExit(f"Worker health check failed: {health}")
-    for key, value in expected.items():
-        if health.get(key) != value:
-            raise SystemExit(f"Health mismatch for {key}: expected {value}, got {health.get(key)}")
+    deadline = time.monotonic() + 90
+    while True:
+        health = request_json(f"{args.endpoint.rstrip('/')}/health")
+        if health.get("ok") and all(health.get(key) == value for key, value in expected.items()):
+            break
+        if time.monotonic() >= deadline:
+            raise SystemExit(f"Worker KV health did not converge to the uploaded checksums: {health}")
+        print("Waiting for KV metadata propagation...")
+        time.sleep(5)
+
     print(json.dumps({"upload":"verified","streamBytes":len(data),"streamSha256":stream_sha,"health":health}, indent=2))
 
 if __name__ == "__main__":
