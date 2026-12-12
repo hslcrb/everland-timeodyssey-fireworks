@@ -1,0 +1,17 @@
+{
+  "name": "everland-fireworks-data",
+  "compatibility_date": "2026-12-12",
+  "custom_domain": "fireworks-data.everland.rhee.life",
+  "bindings": [
+    {
+      "name": "FIREWORKS_FRAMES",
+      "type": "kv_namespace",
+      "namespace_id": "94b05e9aef6a4ae8aa95ef9ddafc522c"
+    },
+    {
+      "name": "UPLOAD_TOKEN",
+      "type": "secret_text",
+      "secret_value": "managed only in Cloudflare"
+    }
+  ]
+}
