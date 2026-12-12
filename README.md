@@ -3,30 +3,30 @@
 Next.js App Router experience reconstructing the supplied 688 × 474 fireworks video as a 344 × 237 color ASCII grid at 30 fps.
 
 - 1,814 frames; 60.4667 seconds.
-- 81,528 ASCII cells per frame; no crop, thumbnail, or logical-resolution reduction.
-- Original edge clipping is preserved.
+- 81,528 ASCII cells per frame.
+- 16-color global palette derived from source-video frame samples.
+- No crop: edge-clipped trails and bursts remain clipped at the original frame boundary.
 - Browser playback, seek, speed, and zoom controls.
-- Python/FFmpeg converter is the canonical frame pipeline.
+- Python converter writes the canonical EVASCII4 frame stream.
 
-## Convert and install the frame stream
-
-The 41 MB compressed EVASCII4 frame stream is generated from the source MP4 and is intentionally kept out of this source-only Git commit. Put the original video at `source/fireworks.mp4`, then run:
-
+## Convert
+Python 3.11+, OpenCV, NumPy:
 ```bash
 python tools/convert_fireworks.py source/fireworks.mp4 --out public/data/fireworks.ascii.z
+``
+
+## Upload frame data
+Set `FIREWORKS_UPLOAD_TOKEN` in your shell, then:
+```bash
+python tools/upload_frames.py public/data/fireworks.ascii.z
+``
+The uploader splits the 39.95 MB stream into two KV-safe chunks and verifies the Worker health endpoint.
+
+## Run
+```bash
 npm install
 npm run dev
-```
+``
 
-The converter writes both `public/data/fireworks.ascii.z` and `public/data/fireworks.ascii.json`. The JSON metadata is tracked; the generated binary stream must be added to the deployment branch before the site can play. Do not replace it with a thumbnail or a lower-resolution preview.
-
-## Build
-
-`npm run build` creates a Next.js static export in `out/` for Cloudflare Pages.
-
-## Production domains
-
-- `fireworks.everland.rhee.life`
-- `타임오디세이.rhee.life`
-
-The Pages project and custom-domain bindings are not yet provisioned. They must be created after the binary frame stream is present and a production build has been verified.
+## Production
+The Next.js static export is served by Cloudflare Pages. The binary frame stream is served by the separate Cloudflare Worker `everland-fireworks-data` backed by KV.

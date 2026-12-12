@@ -1,29 +1,33 @@
-# Cloudflare Pages deployment gate
+# Cloudflare production deployment
 
-This app is a Next.js 15 static export (App Router + React 19).
+## Frontend
+- Framework: Next.js App Router, static export.
+- Build: `npm ci && npm run build`.
+- Output: `out/`.
+- Cloudflare Pages project: `everland-timeodyssey-fireworks-web`.
+- Production branch: `main`.
+- Build runtime: Node.js 22.
 
-## Project settings
-
-- Project name: `everland-timeodyssey-fireworks`
-- Production branch: `main`
-- Build command: `npm run build`
-- Build output directory: `out`
-- Node.js: 22
-- Install command: `npm install`
-
-## Required pre-deploy checks
-
-1. `public/data/fireworks.ascii.z` exists and is the EVASCII4 stream.
-2. `public/data/fireworks.ascii.json` reports 344 × 237, 1,814 frames, 30 fps.
-3. Decompressing the stream yields exactly 147,891,792 bytes.
-4. `npm run build` completes and `out/data/fireworks.ascii.z` is present.
-5. The deployed root returns HTTP 200 and the browser can decode and play frame 0 through frame 1813.
+## Frame data service
+- Worker: `everland-fireworks-data`.
+- KV namespace: `everland-timeodyssey-fireworks-frames`.
+- Data hostname: `fireworks-data.everland.rhee.life`.
+- Read routes: `GET /data/0`, `GET /data/1`.
+- Upload routes: `POST /upload/0`, `POST /upload/1`, protected by the Worker upload token.
+- Health route: `GET /health`.
+- The compressed EVASCII4 stream is split into two chunks, each no larger than 20,000,000 bytes, below the KV value limit.
 
 ## Custom domains
-
-Attach both domains to the same Pages project:
-
+Attach both hostnames to the same Pages project:
 - `fireworks.everland.rhee.life`
-- `xn--2z1b73u7xdqpbgc295e.rhee.life` (IDNA form of `타임오디세이.rhee.life`)
+- `xn--2z1b73u7xdqpbgc295e.rhee.life` (IDNA form of `타임오디세이.rhee.life`).
 
-DNS and Pages project creation have not been applied yet. Do not declare the deployment complete until both domains resolve and both routes pass the smoke test.
+## Release gates
+1. `public/data/fireworks.ascii.json` describes 344 × 237, 1,814 frames, 30 fps.
+2. The converter produces an EVASCII4 stream of exactly 39,950,027 bytes for the supplied source MP4.
+3. Both KV parts upload successfully and `GET /health` reports non-zero byte counts.
+4. `npm run build` completes and `out/index.html` exists.
+5. Both production domains return HTTP 200.
+6. Browser playback decodes the stream, validates the header and full raw byte count (147,891,792), and can seek through frame 1,813.
+
+Do not mark the release complete until all six gates pass.
