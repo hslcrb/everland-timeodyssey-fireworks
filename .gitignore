@@ -2,3 +2,7 @@ node_modules
 .next
 out
 *.log
+__pycache__/
+*.py[cod]
+source/*.mp4
+public/data/fireworks-ascii.gz

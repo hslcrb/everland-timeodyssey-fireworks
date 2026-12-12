@@ -1,12 +1,28 @@
-# EVASCII4 frame format
+# FWASCII1D frame format
 
-- Header: 24 bytes, little-endian `<8sHHIfHH`.
-- Magic: `EVASCII4`.
-- Header fields: magic (8 bytes), width (u16), height (u16), frame count (u32), FPS (f32), glyph count (u16), palette count (u16).
-- Payload: zlib/deflate stream; decompressed payload contains exactly `frames × width × height` bytes.
-- Each cell is one byte: high nibble = ASCII glyph index; low nibble = global 16-color palette index.
-- Glyph ramp: ` .,:;!+*ox%#@MW$`.
-- Logical frame grid: 344 × 237 cells, matching the 688:474 source aspect ratio.
-- Original frame boundaries are retained; fireworks crossing the source edges remain clipped by the original frame boundary.
-- Stream SHA-256: `3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560`.
-- Production storage: two 20,000,000-byte-or-smaller chunks in Cloudflare KV, served by `fireworks-data.everland.rhee.life`.
+## Container
+- GZIP-compressed byte stream.
+- SHA-256: `77a836e1b961e4e41cf2f2746b74677cb90e0a087b8138db5b3ee68d0be8383a`.
+- Compressed size: 139,951 bytes.
+- Base64 representation: 186,604 characters, split into six static text chunks (five 32,000-character chunks and one 26,604-character chunk).
+
+## Decompressed payload
+1. Four-byte unsigned big-endian JSON header length.
+2. UTF-8 JSON header with magic `FWASCII1D`, dimensions, FPS, frame count, duration, 16-colour palette, glyph ramp and encoding identifiers.
+3. Frame payload: exactly `32 × 13 × 1,814 = 754,624` bytes.
+
+## Cell encoding
+- One byte per cell.
+- High nibble: palette index (0–15).
+- Low nibble: glyph index (0–15).
+- Glyph ramp: ` .,:;+=*ox%#@&$W`.
+
+## Frame delta encoding
+- Frame 0 is stored directly.
+- Every later frame is XOR-delta encoded against the immediately preceding decoded frame.
+- Playback reconstructs each frame in sequence by XORing the next delta into a persistent 416-byte previous-frame buffer.
+
+## Source treatment
+- Source: 688 × 474 at 30fps, 1,814 frames.
+- Every source frame is processed; no frame skipping.
+- The entire source frame is resized to 32 × 13 without cropping. Any content already clipped by the source frame boundary remains represented at the corresponding ASCII edge.

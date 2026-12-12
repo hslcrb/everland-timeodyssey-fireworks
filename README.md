@@ -1,34 +1,43 @@
-# Everland Time Odyssey — Full-resolution Color ASCII Fireworks
+# 타임 오디세이 — 작은 컬러 ASCII 불꽃놀이
 
-Next.js App Router static export served by Cloudflare Pages, with a KV-backed Cloudflare Worker for the binary frame stream.
+에버랜드 타임 오디세이 원본 불꽃놀이 영상을 **32열 × 13행**의 작은 컬러 ASCII 애니메이션으로 재구성한 Next.js 프로젝트입니다.
 
-- Source video: 688 × 474, 30 fps, 1,814 frames, 60.4667 seconds.
-- ASCII output: 344 × 237 cells per frame (81,528 cells/frame).
-- Binary stream: 39,950,027 bytes; raw decompressed data: 147,891,792 bytes.
-- Full-stream SHA-256: `3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560`.
-- No crop: edge-clipped trails and bursts remain clipped at the original frame boundary.
-- Browser playback verifies stream SHA-256, header, decompressed size and supports seek/speed/zoom.
+## 원본 및 출력 규격
 
-## Production
+- 원본: 688 × 474, 30fps, 1,814프레임, 60.466633초
+- ASCII: 32 × 13 셀, 프레임당 416문자
+- 색상: 16색 불꽃 팔레트
+- 프레임: 원본 순서 그대로 1,814개, 프레임 생략 없음
+- 경계: 전체 프레임을 축소하며 크롭하지 않아 원본 화면 밖으로 잘린 불꽃도 ASCII 양 끝에 남음
+- 인코딩: 1바이트/셀, 첫 프레임 원본 + 이후 프레임 XOR 차분
+- 압축: GZIP, 139,951 bytes
+- SHA-256: `77a836e1b961e4e41cf2f2746b74677cb90e0a087b8138db5b3ee68d0be8383a`
+- 정적 데이터: Base64 텍스트 6개 청크
 
-- Cloudflare Pages: `everland-timeodyssey-fireworks-web`, GitHub `main`, Next.js static export to `out/`.
-- Domains: `fireworks.everland.rhee.life` and `타임오디세이.rhee.life`.
-- Data Worker: `everland-fireworks-data` at `fireworks-data.everland.rhee.life`.
-- KV namespace: `everland-timeodyssey-fireworks-frames`.
+## 개발
 
-The 39.95 MB EVASCII4 stream is intentionally not committed to Git. It is split into two KV values and served by the data Worker. Until both values are present and checksum-verified, the player shows an explicit data-unavailable message rather than pretending playback works.
-
-## Convert
-
-Python 3.11+ with the pinned OpenCV and NumPy versions:
+Python 3.11+, OpenCV, NumPy, Node.js 22가 필요합니다.
 
 ```bash
 python -m pip install -r tools/requirements-converter.txt
-python tools/convert_fireworks.py source/fireworks.mp4 --out public/data/fireworks.ascii.z
+python scripts/render-ascii.py /path/to/20261211-1353-35.6834714.mp4 --output public/data/fireworks-ascii.gz
+node scripts/split-ascii-data.mjs
+npm run verify:ascii
+npm install
+npm run dev
 ```
 
-## Upload
+기존 명령과의 호환을 위해 `python tools/convert_fireworks.py ... --out ...`도 같은 렌더러로 연결됩니다.
 
-A temporary, unlinked, no-index upload page is deployed at `/upload/`. It requires a short-lived token in the URL fragment and a locally selected EVASCII4 file. It validates the whole stream and both chunks before uploading, then asks the Worker to verify both stored KV values.
+## 브라우저 재생
 
-The uploader token is never stored in Git. After the data is uploaded and verified, rotate/remove the upload secret and disable the upload routes.
+브라우저는 `/data/manifest.json`과 여섯 텍스트 청크를 읽습니다. 전체 압축 스트림의 SHA-256을 검증하고 GZIP 해제 후 XOR 차분을 순서대로 복원합니다. Canvas는 32 × 13 격자만 렌더링하며 재생/일시정지, 타임라인 탐색, 배속을 제공합니다.
+
+## 프로덕션
+
+- Cloudflare Pages 프로젝트: `everland-timeodyssey-fireworks-web`
+- GitHub: `hslcrb/everland-timeodyssey-fireworks`, `main` 자동 배포
+- 출력: Next.js static export `out/`
+- 공개 도메인: `fireworks.everland.rhee.life`, `타임오디세이.rhee.life`
+
+프레임 데이터는 정적 자산으로 배포되므로 대용량 KV 업로드나 별도 데이터 Worker가 필요하지 않습니다.

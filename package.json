@@ -1,1 +1,22 @@
-{"name":"everland-timeodyssey-fireworks","version":"1.0.0","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"15.5.9","react":"19.1.1","react-dom":"19.1.1"},"devDependencies":{"typescript":"^5.9.3","@types/node":"^22.18.0","@types/react":"^19.1.16","@types/react-dom":"^19.1.9"}}
+{
+  "name": "everland-timeodyssey-fireworks",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "verify:ascii": "node scripts/verify-ascii-data.mjs",
+    "build": "npm run verify:ascii && next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "15.5.9",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9"
+  }
+}
