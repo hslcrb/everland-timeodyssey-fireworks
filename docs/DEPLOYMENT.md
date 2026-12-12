@@ -5,7 +5,7 @@
 - Cloudflare Pages project: `everland-timeodyssey-fireworks-web`.
 - GitHub source: `hslcrb/everland-timeodyssey-fireworks`, production branch `main`.
 - Build: `npm run build`; output: `out/`; Node.js 22.
-- Latest verified production deployment: `ddd8bede-fd76-4c19-bb38-6645d9cd126f`, commit `ec6b260428d23e5de4dce99e4798a96ee292619b`, build and deploy stages successful.
+- Every push to `main` triggers a Cloudflare Pages production build and deployment. Check the Pages project deployment record for the current deployment ID and stage status.
 
 ## Custom domains
 Both Cloudflare Pages domain records have status `active` and validation status `active`:
