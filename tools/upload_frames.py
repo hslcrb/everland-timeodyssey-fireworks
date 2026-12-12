@@ -1,37 +1,58 @@
 #!/usr/bin/env python3
-"""Upload the generated EVASCII4 stream to the Cloudflare KV-backed data Worker."""
+"""Upload and checksum-verify the EVASCII4 stream in Cloudflare KV."""
 from __future__ import annotations
-import argparse, os, urllib.request, json
+import argparse, hashlib, json, os, urllib.request
 from pathlib import Path
 
 PART_BYTES = 20_000_000
 
+def request_json(url: str, *, data: bytes | None = None, token: str | None = None):
+    headers = {"Content-Type": "application/octet-stream"} if data is not None else {}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+    with urllib.request.urlopen(req, timeout=180) as response:
+        return json.loads(response.read())
+
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("stream",type=Path,nargs="?",default=Path("public/data/fireworks.ascii.z"))
-    p.add_argument("--endpoint",default="https://fireworks-data.everland.rhee.life")
-    p.add_argument("--token",default=os.environ.get("FIREWORKS_UPLOAD_TOKEN"))
-    a=p.parse_args()
-    if not a.token:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("stream", type=Path, nargs="?", default=Path("public/data/fireworks.ascii.z"))
+    parser.add_argument("--endpoint", default="https://fireworks-data.everland.rhee.life")
+    parser.add_argument("--token", default=os.environ.get("FIREWORKS_UPLOAD_TOKEN"))
+    args = parser.parse_args()
+
+    if not args.token:
         raise SystemExit("Set FIREWORKS_UPLOAD_TOKEN or pass --token.")
-    data=a.stream.read_bytes()
+    data = args.stream.read_bytes()
     if data[:8] != b"EVASCII4":
         raise SystemExit("Not an EVASCII4 stream.")
-    parts=[data[i:i+PART_BYTES] for i in range(0,len(data),PART_BYTES)]
-    if len(parts)>2:
-        raise SystemExit(f"Expected at most two KV parts; got {len(parts)}.")
-    for index,part in enumerate(parts):
-        req=urllib.request.Request(
-            f"{a.endpoint.rstrip('/')}/upload/{index}",
-            data=part,
-            headers={"Authorization":f"Bearer {a.token}","Content-Type":"application/octet-stream"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req,timeout=180) as response:
-            result=json.loads(response.read())
-            print(json.dumps(result))
-    with urllib.request.urlopen(f"{a.endpoint.rstrip('/')}/health",timeout=30) as response:
-        print("Health:",response.read().decode())
 
-if __name__=="__main__":
+    stream_sha = hashlib.sha256(data).hexdigest()
+    parts = [data[i:i + PART_BYTES] for i in range(0, len(data), PART_BYTES)]
+    if len(parts) != 2:
+        raise SystemExit(f"Expected exactly two KV parts; got {len(parts)}.")
+
+    expected = {}
+    for index, part in enumerate(parts):
+        part_sha = hashlib.sha256(part).hexdigest()
+        result = request_json(
+            f"{args.endpoint.rstrip('/')}/upload/{index}",
+            data=part,
+            token=args.token,
+        )
+        if not result.get("ok") or result.get("sha256") != part_sha or result.get("bytes") != len(part):
+            raise SystemExit(f"Part {index} checksum/size mismatch: {result}")
+        expected[f"part{index}Bytes"] = len(part)
+        expected[f"part{index}Sha256"] = part_sha
+        print(json.dumps(result))
+
+    health = request_json(f"{args.endpoint.rstrip('/')}/health")
+    if not health.get("ok"):
+        raise SystemExit(f"Worker health check failed: {health}")
+    for key, value in expected.items():
+        if health.get(key) != value:
+            raise SystemExit(f"Health mismatch for {key}: expected {value}, got {health.get(key)}")
+    print(json.dumps({"upload":"verified","streamBytes":len(data),"streamSha256":stream_sha,"health":health}, indent=2))
+
+if __name__ == "__main__":
     main()

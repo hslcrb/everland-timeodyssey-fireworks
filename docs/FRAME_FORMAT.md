@@ -8,4 +8,5 @@
 - Glyph ramp: ` .,:;!+*ox%#@MW$`.
 - Logical frame grid: 344 × 237 cells, matching the 688:474 source aspect ratio.
 - Original frame boundaries are retained; fireworks crossing the source edges remain clipped by the original frame boundary.
+- Stream SHA-256: `3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560`.
 - Production storage: two 20,000,000-byte-or-smaller chunks in Cloudflare KV, served by `fireworks-data.everland.rhee.life`.

@@ -7,8 +7,7 @@
 - Cloudflare Pages project: `everland-timeodyssey-fireworks-web`.
 - Production branch: `main`.
 - Build runtime: Node.js 22.
-- Latest successful production deployment: `784337c5-8ee3-4122-bfec-d7fae7ecd5d0`.
-- Latest successful deployment commit: `07301e2cd49af4ad3f89e0df13d15b22ec4bf56e`.
+- Latest successful production deployment before this documentation-only update: `784337c5-8ee3-4122-bfec-d7fae7ecd5d0`.
 
 ## Frame data service
 - Worker: `everland-fireworks-data`.
@@ -16,8 +15,10 @@
 - KV namespace: `everland-timeodyssey-fireworks-frames`.
 - Read routes: `GET /data/0`, `GET /data/1`.
 - Upload routes: `POST /upload/0`, `POST /upload/1`, protected by the Worker `UPLOAD_TOKEN` secret binding.
-- Health route: `GET /health` (no-store).
+- Health route: `GET /health` (no-store, reports byte counts and SHA-256 for both chunks).
+- Each upload is SHA-256 checked before it is stored. The uploader then compares both stored chunk hashes and byte counts with the local file.
 - The compressed EVASCII4 stream is split into two chunks, each no larger than 20,000,000 bytes, below the KV value limit.
+- Full stream SHA-256: `3d98778d7e8e39e9e629a1bd97c7a90473627ab5be292d198ac7009f46f40560`.
 - **Current data status:** the KV namespace is provisioned and the two frame keys are not yet present. Upload is still a required release gate.
 
 ## Custom domains
@@ -27,8 +28,8 @@ Both domains are attached to the Pages project and Cloudflare reports them activ
 
 ## Release gates
 1. `public/data/fireworks.ascii.json` describes 344 × 237, 1,814 frames, 30 fps. **Passed.**
-2. The converter produces an EVASCII4 stream of exactly 39,950,027 bytes for the supplied source MP4. **Generated and independently checked.**
-3. Both KV parts upload successfully and `GET /health` reports non-zero byte counts. **Pending upload.**
+2. The converter produces an EVASCII4 stream of exactly 39,950,027 bytes and the recorded SHA-256 for the supplied source MP4. **Generated and independently checked.**
+3. Both KV parts upload successfully and `GET /health` reports matching non-zero byte counts and SHA-256 values. **Pending upload.**
 4. Cloudflare Pages build completes and deploys `out/`. **Passed.**
 5. Cloudflare reports both custom domains active. **Passed.**
 6. Browser playback decodes the stream, validates the header and full raw byte count (147,891,792), and can seek through frame 1,813. **Pending data upload and browser verification.**

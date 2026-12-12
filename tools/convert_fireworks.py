@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce the EVASCII4 full-frame color stream from the supplied source MP4."""
 from __future__ import annotations
-import argparse, json, struct, zlib
+import argparse, hashlib, json, struct, zlib
 from pathlib import Path
 import cv2
 import numpy as np
@@ -80,6 +80,7 @@ def main() -> None:
     if count != expected_frames:
         raise SystemExit(f"Frame count mismatch: expected {expected_frames}, wrote {count}")
     total_bytes = args.out.stat().st_size
+    stream_sha256 = hashlib.sha256(args.out.read_bytes()).hexdigest()
     metadata = {
         "format": "EVASCII4", "source": args.video.name,
         "sourceWidth": source_width, "sourceHeight": source_height, "sourceFps": source_fps,
@@ -88,6 +89,7 @@ def main() -> None:
         "frameBytes": args.width * args.height,
         "rawFrameBytes": args.width * args.height * count,
         "compressedBytes": total_bytes - 24, "totalBytes": total_bytes,
+        "sha256": stream_sha256,
         "colorQuantization": "global-kmeans-16",
         "encoding": "one byte per cell: high nibble ASCII glyph index, low nibble palette index",
     }
