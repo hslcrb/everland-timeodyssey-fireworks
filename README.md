@@ -18,7 +18,7 @@ Next.js App Router experience reconstructing the supplied 688 × 474 fireworks v
 ## Convert
 Python 3.11+ with the pinned OpenCV and NumPy versions:
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r tools/requirements-converter.txt
 python tools/convert_fireworks.py source/fireworks.mp4 --out public/data/fireworks.ascii.z
 ``
 
