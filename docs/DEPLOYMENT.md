@@ -29,6 +29,6 @@ The temporary `everland-fireworks-data` Worker and KV namespace were created dur
 - [x] Verify 32 × 13 header and XOR reconstruction.
 - [x] Verify six Base64 chunks and manifest.
 - [x] Run `npm run verify:ascii` before production build.
-- [ ] Confirm the updated Pages production build completes.
-- [ ] Confirm both public domains serve the new small player over HTTPS.
-- [ ] Confirm play/pause, seek, speed and the final frame on the deployed site.
+- [x] Confirm the updated Pages production build and production deployment complete successfully (deployment `1c46509a-4bc0-47b4-aab5-f7c82cc00764`, commit `7cb2f218ba143db1834698c518c1ddfa2a658461`).
+- [x] Confirm both public domains are active with active HTTP validation.
+- [ ] Hard-refresh the existing browser tab and verify play/pause, seek, speed and the final frame; the connected tab was still displaying its previously loaded 344 × 237 page.
